@@ -3,3 +3,5 @@
 /logs
 /scripts
 *_edit.py
+*_edit.json
+.vscode

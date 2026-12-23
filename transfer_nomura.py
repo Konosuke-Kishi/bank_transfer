@@ -10,6 +10,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import pyotp, chromedriver_autoinstaller, geckodriver_autoinstaller
+import time
 
 # ======================================================
 # 設定ファイル（config.py）の読み込み
@@ -31,16 +32,17 @@ FIREFOX_USER_DATA_DIR = CONFIG['firefoxUserDataDir']
 WINDOW_WIDTH = CONFIG['windowWidth']
 WINDOW_HEIGHT = CONFIG['windowHeight']
 # 野村信託銀行情報
-NOMURA_BANK_XPATH = NOMURA_CONFIG["nomurabankXPath"]
 NOMURA_BANK_PHONE1 = NOMURA_CONFIG["nomurabankPhone1"]
 NOMURA_BANK_PHONE2 = NOMURA_CONFIG["nomurabankPhone2"]
 NOMURA_BANK_PHONE3 = NOMURA_CONFIG["nomurabankPhone3"]
-NOMURA_BANK_PASSWORD = NOMURA_CONFIG["nomurabankLoginPassword"]
 NOMURA_BANK_LOGIN_URL = NOMURA_CONFIG["nomurabankLoginUrl"]
+NOMURA_SEC_OTP_SECRET = NOMURA_CONFIG["nomurasecOTPSecret"]
 NOMURA_BANK_OTP_SECRET = NOMURA_CONFIG["nomurabankOTPSecret"]
 NOMURA_BANK_BRANCH_CODE = NOMURA_CONFIG["nomurabankBranchCode"]
 NOMURA_BANK_ACCOUNT_NUM = NOMURA_CONFIG["nomurabankAccountNum"]
 NOMURA_BANK_PAYMENT_COUNT = NOMURA_CONFIG["nomurabankPaymentCount"]
+NOMURA_BANK_QUESTION_XPATH = NOMURA_CONFIG["nomurabankQuestionXPath"]
+NOMURA_BANK_PHONE_NUMBER_XPATH = NOMURA_CONFIG["nomurabankPhoneNumberXPath"]
 
 # ======================================================
 # ドライバの設定
@@ -50,8 +52,6 @@ def create_driver():
     executable_path = geckodriver_autoinstaller.install()
     options = webdriver.FirefoxOptions()
     options.add_argument('--disable-popup-blocking')
-    options.add_argument("-profile")
-    options.add_argument(FIREFOX_USER_DATA_DIR)
     options.headless = USE_HEADLESS_BROWSER
     service = webdriver.firefox.service.Service(executable_path)
     return webdriver.Firefox(service=service, options=options)
@@ -59,7 +59,6 @@ def create_driver():
     executable_path = chromedriver_autoinstaller.install()
     options = webdriver.ChromeOptions()
     options.add_argument('--disable-popup-blocking')
-    options.add_argument(f"--user-data-dir={CHROME_USER_DATA_DIR}")
     options.headless = USE_HEADLESS_BROWSER
     service = webdriver.chrome.service.Service(executable_path)
     return webdriver.Chrome(service=service, options=options)
@@ -78,39 +77,58 @@ def nomura_trust_bank_transfer():
         # ウィンドウサイズ設定
         driver.set_window_size(WINDOW_WIDTH, WINDOW_HEIGHT)
 
-        # ログイン情報入力
-        print("ログイン情報を入力中...")
+        # =====================================================================================================================
+        # TODO パスキーログイン処理　PoC実施中
+        # =====================================================================================================================
+
+        time.sleep(DEVICE_AUTH_WAIT_TIME)
         
-        # 店番号
-        branch_input = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-        EC.presence_of_element_located((By.NAME, "btnCd")))
-        branch_input.clear()
-        branch_input.send_keys(NOMURA_BANK_BRANCH_CODE)
-            
-        # 口座番号
-        account_input = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-            EC.presence_of_element_located((By.NAME, "kuzNo")))
-        account_input.clear()               
-        account_input.send_keys(NOMURA_BANK_ACCOUNT_NUM)
-            
-        # パスワード
-        password_input = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-            EC.presence_of_element_located((By.NAME, "gnziLoginPswd")))
-        password_input.clear()
-        password_input.send_keys(NOMURA_BANK_PASSWORD)
-            
-        # ログイン実行
-        print("ログイン実行...")
-        login_btn = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+        # ワンタイムパスワード入力
+        print("ワンタイムパスワード入力...")
+        sec_otp_input = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+            EC.element_to_be_clickable((By.ID, "passwd1")))
+        sec_otp_input.clear()
+        sec_otp_input.send_keys(pyotp.TOTP(NOMURA_SEC_OTP_SECRET).now())
+
+        # 認証ボタン押下
+        print("認証ボタン押下...")
+        auth_btn = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
             EC.element_to_be_clickable((By.NAME, "_ActionID")))
-        login_btn.click()
-        print(f"ログイン成功\n\"初回のみ野村信託銀行TOPまで手動操作してください")
-                
-        # 次の画面へ
-        print("次の画面へ...")
-        next_btn = WebDriverWait(driver, DEVICE_AUTH_WAIT_TIME).until(
-            EC.element_to_be_clickable((By.NAME, "ACT_doNext")))
-        next_btn.click()
+        auth_btn.click()
+
+        # 質問内容取得
+        # print("質問内容取得...")
+        # auth_secret_question = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+        #     EC.presence_of_element_located((By.XPATH, NOMURA_BANK_QUESTION_XPATH)))
+        # auth_secret_question = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+        #     lambda d: d.find_element(By.XPATH, NOMURA_BANK_QUESTION_XPATH).text.strip() or False)
+        # WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+        #     EC.text_to_be_present_in_element((By.XPATH, NOMURA_BANK_QUESTION_XPATH), auth_secret_question))
+
+        # ===================================================================================================================
+        # TODO 合言葉認証処理　事前に用意した質問と合言葉の対応表から合言葉を取得する
+        # ===================================================================================================================
+
+        # 合言葉入力
+        # print("合言葉入力...")
+        # secret_answer_input = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+        #     EC.presence_of_element_located((By.NAME, "MASK_WA_WCH_WD3")))
+        # secret_answer_input.clear()
+        # secret_answer_input.send_keys()
+
+        time.sleep(DEVICE_AUTH_WAIT_TIME)
+
+        # 次へボタン押下
+        print("次へボタン押下...")
+        next_btn = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+            EC.element_to_be_clickable((By.CLASS_NAME, "btnMain1M")))
+        next_btn.click()       
+
+        # 次の画面へボタン押下
+        print("次の画面へボタン押下...")
+        next_screen_btn = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+            EC.element_to_be_clickable((By.CLASS_NAME, "btnMain1M")))
+        next_screen_btn.click()
 
         # 振込メニューへ
         transfer_link = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
@@ -123,7 +141,7 @@ def nomura_trust_bank_transfer():
 
             # 振込先選択 (「選択」リンク)
             print("振込先を選択...")
-            select_payee_link = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
+            select_payee_link = WebDriverWait(driver, DEVICE_AUTH_WAIT_TIME).until(
                 EC.element_to_be_clickable((By.PARTIAL_LINK_TEXT, "選")))
             select_payee_link.click()
 
@@ -160,7 +178,7 @@ def nomura_trust_bank_transfer():
             # 架電する電話番号を選択
             print("架電する電話番号を選択...")
             tel_checkbox = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-                EC.element_to_be_clickable((By.XPATH, NOMURA_BANK_XPATH)))
+                EC.element_to_be_clickable((By.XPATH, NOMURA_BANK_PHONE_NUMBER_XPATH)))
             tel_checkbox.send_keys(Keys.SPACE)
 
             # 電話をかけて認証ボタンを押下
@@ -185,10 +203,10 @@ def nomura_trust_bank_transfer():
 
             # ワンタイムパスワード入力
             print("ワンタイムパスワード入力...")
-            otp_input = WebDriverWait(driver, DEVICE_AUTH_WAIT_TIME).until(
+            bank_otp_input = WebDriverWait(driver, DEVICE_AUTH_WAIT_TIME).until(
                 EC.element_to_be_clickable((By.NAME, "MASK_INC_SPOTP_PWD")))
-            otp_input.clear()
-            otp_input.send_keys(pyotp.TOTP(NOMURA_BANK_OTP_SECRET).now())
+            bank_otp_input.clear()
+            bank_otp_input.send_keys(pyotp.TOTP(NOMURA_BANK_OTP_SECRET).now())
 
             # 実行ボタン押下
             print("実行ボタン押下...")
