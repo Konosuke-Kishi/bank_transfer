@@ -15,7 +15,7 @@ CONFIG = {
   # SBI新生銀行の振込回数
   'shinseibankPaymentCount': 10,
   # SBI新生銀行の振込先選択のXPath
-  'shinseibankXPath': '/html/body/div[1]/div[2]/div[1]/section[2]/div/table/tbody/tr/td[6]/button/span',
+  'shinseibankXPath': '/html/body/div[1]/div[2]/div[1]/div[1]/section[2]/div/table/tbody/tr/td[6]/button/span',
   # SBI新生銀行のログインURL
   'shinseibankLoginUrl': 'https://bk.web.sbishinseibank.co.jp/SFC/apps/services/www/SFC/desktopbrowser/default/login?mode=1&intcid=login_mega'
 }
