@@ -1,5 +1,7 @@
-"""野村ホームトレードの仮想パスキー登録・検証。"""
-
+"""野村證券の仮想パスキー登録・検証。"""
+# ======================================================
+# ライブラリ
+# ======================================================
 import argparse
 import json
 import os
@@ -21,12 +23,16 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 ROOT = Path(__file__).resolve().parent
 
-
+# ======================================================
+# パスキーのパスを取得する
+# ======================================================
 def passkey_path(filename):
     path = Path(filename).expanduser()
     return path if path.is_absolute() else ROOT / path
 
-
+# ======================================================
+# Firefox ドライバを作成する
+# ======================================================
 def create_firefox_driver(headless=False, virtual_prefs=True):
     executable = shutil.which("geckodriver")
     if not executable:
@@ -45,7 +51,9 @@ def create_firefox_driver(headless=False, virtual_prefs=True):
         options.set_preference("security.webauthn.enable_macos_passkeys", False)
     return webdriver.Firefox(service=Service(executable_path=executable), options=options)
 
-
+# ======================================================
+# パスキーファイルを読み込む
+# ======================================================
 def load_passkey(path):
     try:
         with open(path, encoding="utf-8") as file:
@@ -61,6 +69,9 @@ def load_passkey(path):
     return data
 
 
+# ======================================================
+# パスキーファイルを書き込む
+# ======================================================
 def write_passkey(path, data):
     path = Path(path)
     fd, temp_path = tempfile.mkstemp(
@@ -76,6 +87,9 @@ def write_passkey(path, data):
             os.remove(temp_path)
 
 
+# ======================================================
+# 仮想オーセンティケータを追加する
+# ======================================================
 def add_authenticator(driver, options):
     result = driver.execute(Command.ADD_VIRTUAL_AUTHENTICATOR, options)
     auth_id = result.get("value")
@@ -84,6 +98,9 @@ def add_authenticator(driver, options):
     return auth_id
 
 
+# ======================================================
+# 仮想オーセンティケータから Credential を取得する
+# ======================================================
 def get_credentials(driver, auth_id):
     result = driver.execute(Command.GET_CREDENTIALS, {"authenticatorId": auth_id})
     credentials = result.get("value")
@@ -94,6 +111,9 @@ def get_credentials(driver, auth_id):
     return credentials
 
 
+# ======================================================
+# 仮想オーセンティケータのセットアップ
+# ======================================================
 def setup_virtual_passkey(driver, path):
     data = load_passkey(path)
     auth_id = add_authenticator(driver, data["authenticatorOptions"])
@@ -105,11 +125,17 @@ def setup_virtual_passkey(driver, path):
     return auth_id, data
 
 
+# ======================================================
+# 仮想オーセンティケータの Credential 更新
+# ======================================================
 def save_updated_credentials(driver, path, auth_id, data):
     data["credentials"] = get_credentials(driver, auth_id)
     write_passkey(path, data)
 
 
+# ======================================================
+# パスキーログイン
+# ======================================================
 def login_with_passkey(driver, path, selector, wait_time, login_url, success_path):
     login_host = urlsplit(login_url).hostname
     if not login_host or not success_path.startswith("/"):
@@ -130,6 +156,9 @@ def login_with_passkey(driver, path, selector, wait_time, login_url, success_pat
         save_updated_credentials(driver, path, auth_id, data)
 
 
+# ======================================================
+# パスキー登録
+# ======================================================
 def register(path, login_url):
     if path.exists():
         raise FileExistsError("パスキーファイルが既に存在するため上書きしません。")
@@ -166,7 +195,9 @@ def register(path, login_url):
     finally:
         driver.quit()
 
-
+# ======================================================
+# メイン処理
+# ======================================================
 def main():
     from config_nomura import CONFIG as config
 

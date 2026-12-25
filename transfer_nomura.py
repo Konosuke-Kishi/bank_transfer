@@ -1,3 +1,4 @@
+"""野村信託銀行の振込処理。"""
 # ======================================================
 # ライブラリ
 # ======================================================
@@ -11,7 +12,6 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import pyotp
-import time
 
 # ======================================================
 # 設定ファイル（config.py）の読み込み
@@ -42,6 +42,7 @@ NOMURA_BANK_BRANCH_CODE = NOMURA_CONFIG["nomurabankBranchCode"]
 NOMURA_BANK_ACCOUNT_NUM = NOMURA_CONFIG["nomurabankAccountNum"]
 NOMURA_BANK_PAYMENT_COUNT = NOMURA_CONFIG["nomurabankPaymentCount"]
 NOMURA_BANK_QUESTION_XPATH = NOMURA_CONFIG["nomurabankQuestionXPath"]
+NOMURA_BANK_SECRET_ANSWERS = NOMURA_CONFIG.get("nomurabankSecretAnswers")
 NOMURA_BANK_PHONE_NUMBER_XPATH = NOMURA_CONFIG["nomurabankPhoneNumberXPath"]
 # 野村證券関連情報
 NOMURA_SEC_OTP_SECRET = NOMURA_CONFIG["nomurasecOTPSecret"]
@@ -75,12 +76,12 @@ def nomura_trust_bank_transfer():
             NOMURA_SEC_PASSKEY_LOGIN_SELECTOR,
             ELEMENT_WAIT_TIME,
             NOMURA_BANK_LOGIN_URL,
-            NOMURA_SEC_PASSKEY_SUCCESS_PATH,
+            NOMURA_SEC_PASSKEY_SUCCESS_PATH
         )
         print("パスキー認証成功")
         
-        # ワンタイムパスワード入力
-        print("ワンタイムパスワード入力...")
+        # 野村證券のワンタイムパスワード入力
+        print("野村證券のワンタイムパスワード入力...")
         sec_otp_input = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
             EC.element_to_be_clickable((By.ID, "passwd1")))
         sec_otp_input.clear()
@@ -172,8 +173,8 @@ def nomura_trust_bank_transfer():
             line_notify(msg)
             print(f"電話認証完了待機:{DEVICE_AUTH_WAIT_TIME}秒...")
 
-            # ワンタイムパスワード入力
-            print("ワンタイムパスワード入力...")
+            # 野村信託銀行ワンタイムパスワード入力
+            print("野村信託銀行のワンタイムパスワード入力...")
             bank_otp_input = WebDriverWait(driver, DEVICE_AUTH_WAIT_TIME).until(
                 EC.element_to_be_clickable((By.NAME, "MASK_INC_SPOTP_PWD")))
             bank_otp_input.clear()
