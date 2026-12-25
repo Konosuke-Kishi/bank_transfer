@@ -5,6 +5,7 @@ from config import CONFIG
 from config_nomura import CONFIG as NOMURA_CONFIG
 from notify import line_notify
 from nomura_passkey import create_firefox_driver, login_with_passkey, passkey_path
+from nomura_secret_answer import authenticate_secret_answer, validate_secret_answers
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
@@ -91,39 +92,14 @@ def nomura_trust_bank_transfer():
             EC.element_to_be_clickable((By.NAME, "_ActionID")))
         auth_btn.click()
 
-        # 質問内容取得
-        # print("質問内容取得...")
-        # auth_secret_question = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-        #     EC.presence_of_element_located((By.XPATH, NOMURA_BANK_QUESTION_XPATH)))
-        # auth_secret_question = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-        #     lambda d: d.find_element(By.XPATH, NOMURA_BANK_QUESTION_XPATH).text.strip() or False)
-        # WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-        #     EC.text_to_be_present_in_element((By.XPATH, NOMURA_BANK_QUESTION_XPATH), auth_secret_question))
-
-        # ===================================================================================================================
-        # TODO 合言葉認証処理　事前に用意した質問と合言葉の対応表から合言葉を取得する
-        # ===================================================================================================================
-
-        # 合言葉入力
-        # print("合言葉入力...")
-        # secret_answer_input = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-        #     EC.presence_of_element_located((By.NAME, "MASK_WA_WCH_WD3")))
-        # secret_answer_input.clear()
-        # secret_answer_input.send_keys()
-
-        time.sleep(DEVICE_AUTH_WAIT_TIME)
-
-        # 次へボタン押下
-        print("次へボタン押下...")
-        next_btn = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-            EC.element_to_be_clickable((By.CLASS_NAME, "btnMain1M")))
-        next_btn.click()       
-
-        # 次の画面へボタン押下
-        print("次の画面へボタン押下...")
-        next_screen_btn = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(
-            EC.element_to_be_clickable((By.CLASS_NAME, "btnMain1M")))
-        next_screen_btn.click()
+        print("合言葉認証中...")
+        authenticate_secret_answer(
+            driver,
+            validate_secret_answers(NOMURA_BANK_SECRET_ANSWERS),
+            NOMURA_BANK_QUESTION_XPATH,
+            ELEMENT_WAIT_TIME
+        )
+        print("合言葉認証成功")
 
         # 振込メニューへ
         transfer_link = WebDriverWait(driver, ELEMENT_WAIT_TIME).until(

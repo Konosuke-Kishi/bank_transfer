@@ -26,6 +26,12 @@ CONFIG = {
   'nomurabankPaymentCount': 10,
   # 野村信託銀行の質問のXPath
   'nomurabankQuestionXPath': '/html/body/div/div/div/form/table[1]/tbody/tr[1]/td',
+  # 質問文と合言葉の対応表
+  'nomurabankSecretAnswers': {
+    '質問の例1': '合言葉の例1',
+    '質問の例2': '合言葉の例2',
+    '質問の例3': '合言葉の例3',
+  },
   # 野村信託銀行の架電する電話番号のXPath
   'nomurabankPhoneNumberXPath': '/html/body/div[1]/div/div/form[1]/table[3]/tbody/tr/td/table/tbody/tr[2]/td/div/input',
   # 野村證券のパスキー関連設定
