@@ -34,14 +34,11 @@ def authenticate_secret_answer(driver, answers, question_xpath, wait_time):
         question = WebDriverWait(driver, wait_time).until(
             lambda d: d.find_element(By.XPATH, question_xpath).text.strip() or False)
         if question not in answers:
-            raise ValueError(f"表示された質問に対応する合言葉が設定されていません: {question}")
-        else:
-            print(f"合言葉認証の質問: {question}")
+            raise ValueError("表示された質問に対応する合言葉が設定されていません")
 
         answer_input = WebDriverWait(driver, wait_time).until(
             EC.element_to_be_clickable((By.NAME, "MASK_WA_WCH_WD3")))
         answer_input.clear()
-        print(f"合言葉認証の回答: {answers[question]}")
         answer_input.send_keys(answers[question])
 
         next_btn = WebDriverWait(driver, wait_time).until(
