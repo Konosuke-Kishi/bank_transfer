@@ -3,7 +3,7 @@
 # ======================================================
 CONFIG = {
   # 使用するブラウザの種類
-  'useBrowser': 'Chrome', # "Chrome" or "Firefox"
+  'useBrowser': 'Firefox',
   # ページ要素が見つかるまでの待機時間（秒）
   'elementWaitTime': 30,
   # デバイス認証の完了を待機する時間（秒）
@@ -27,5 +27,10 @@ CONFIG = {
   # 野村信託銀行の質問のXPath
   'nomurabankQuestionXPath': '/html/body/div/div/div/form/table[1]/tbody/tr[1]/td',
   # 野村信託銀行の架電する電話番号のXPath
-  'nomurabankPhoneNumberXPath': '/html/body/div[1]/div/div/form[1]/table[3]/tbody/tr/td/table/tbody/tr[2]/td/div/input'
+  'nomurabankPhoneNumberXPath': '/html/body/div[1]/div/div/form[1]/table[3]/tbody/tr/td/table/tbody/tr[2]/td/div/input',
+  # 野村證券のパスキー関連設定
+  'nomurasecPasskeyFile': 'nomura_passkey.json',
+  'nomurasecPasskeyLoginSelector': '#fidoAuthDisplay',
+  'nomurasecPasskeyLoginUrl': 'https://hometrade.nomura.co.jp/web/rmfIndexWebAction.do',
+  'nomurasecPasskeySuccessPath': '/web/rmfCmnCauOtpLgiInitAction.do'
 }

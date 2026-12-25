@@ -4,12 +4,12 @@
 from config import CONFIG
 from config_nomura import CONFIG as NOMURA_CONFIG
 from notify import line_notify
-from selenium import webdriver
+from nomura_passkey import create_firefox_driver, login_with_passkey, passkey_path
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-import pyotp, chromedriver_autoinstaller, geckodriver_autoinstaller
+import pyotp
 import time
 
 # ======================================================
@@ -36,32 +36,26 @@ NOMURA_BANK_PHONE1 = NOMURA_CONFIG["nomurabankPhone1"]
 NOMURA_BANK_PHONE2 = NOMURA_CONFIG["nomurabankPhone2"]
 NOMURA_BANK_PHONE3 = NOMURA_CONFIG["nomurabankPhone3"]
 NOMURA_BANK_LOGIN_URL = NOMURA_CONFIG["nomurabankLoginUrl"]
-NOMURA_SEC_OTP_SECRET = NOMURA_CONFIG["nomurasecOTPSecret"]
 NOMURA_BANK_OTP_SECRET = NOMURA_CONFIG["nomurabankOTPSecret"]
 NOMURA_BANK_BRANCH_CODE = NOMURA_CONFIG["nomurabankBranchCode"]
 NOMURA_BANK_ACCOUNT_NUM = NOMURA_CONFIG["nomurabankAccountNum"]
 NOMURA_BANK_PAYMENT_COUNT = NOMURA_CONFIG["nomurabankPaymentCount"]
 NOMURA_BANK_QUESTION_XPATH = NOMURA_CONFIG["nomurabankQuestionXPath"]
 NOMURA_BANK_PHONE_NUMBER_XPATH = NOMURA_CONFIG["nomurabankPhoneNumberXPath"]
+# 野村證券関連情報
+NOMURA_SEC_OTP_SECRET = NOMURA_CONFIG["nomurasecOTPSecret"]
+NOMURA_SEC_PASSKEY_FILE = NOMURA_CONFIG["nomurasecPasskeyFile"]
+NOMURA_SEC_PASSKEY_LOGIN_URL = NOMURA_CONFIG["nomurasecPasskeyLoginUrl"]
+NOMURA_SEC_PASSKEY_SUCCESS_PATH = NOMURA_CONFIG["nomurasecPasskeySuccessPath"]
+NOMURA_SEC_PASSKEY_LOGIN_SELECTOR = NOMURA_CONFIG["nomurasecPasskeyLoginSelector"]
 
 # ======================================================
 # ドライバの設定
 # ======================================================
 def create_driver():
-  if(USE_BROWSER == "Firefox"):
-    executable_path = geckodriver_autoinstaller.install()
-    options = webdriver.FirefoxOptions()
-    options.add_argument('--disable-popup-blocking')
-    options.headless = USE_HEADLESS_BROWSER
-    service = webdriver.firefox.service.Service(executable_path)
-    return webdriver.Firefox(service=service, options=options)
-  if(USE_BROWSER == "Chrome"):
-    executable_path = chromedriver_autoinstaller.install()
-    options = webdriver.ChromeOptions()
-    options.add_argument('--disable-popup-blocking')
-    options.headless = USE_HEADLESS_BROWSER
-    service = webdriver.chrome.service.Service(executable_path)
-    return webdriver.Chrome(service=service, options=options)
+  if USE_BROWSER != "Firefox":
+    raise ValueError("パスキーログインには Firefox が必要です。")
+  return create_firefox_driver(headless=USE_HEADLESS_BROWSER)
 
 # ======================================================
 # メイン処理
@@ -70,18 +64,19 @@ def nomura_trust_bank_transfer():
     # driverの設定
     driver = create_driver()
     try:
-        # ログイン画面へアクセス
-        print("ログイン画面へアクセス中...")
-        driver.get(NOMURA_BANK_LOGIN_URL)
-        
         # ウィンドウサイズ設定
         driver.set_window_size(WINDOW_WIDTH, WINDOW_HEIGHT)
 
-        # =====================================================================================================================
-        # TODO パスキーログイン処理　PoC実施中
-        # =====================================================================================================================
-
-        time.sleep(DEVICE_AUTH_WAIT_TIME)
+        print("パスキーでログイン中...")
+        login_with_passkey(
+            driver,
+            passkey_path(NOMURA_SEC_PASSKEY_FILE),
+            NOMURA_SEC_PASSKEY_LOGIN_SELECTOR,
+            ELEMENT_WAIT_TIME,
+            NOMURA_BANK_LOGIN_URL,
+            NOMURA_SEC_PASSKEY_SUCCESS_PATH,
+        )
+        print("パスキー認証成功")
         
         # ワンタイムパスワード入力
         print("ワンタイムパスワード入力...")
@@ -242,6 +237,7 @@ def nomura_trust_bank_transfer():
         print(f"ステータス: エラー - {e}")
         import traceback
         traceback.print_exc()
+        raise
             
     # ブラウザを終了
     finally:

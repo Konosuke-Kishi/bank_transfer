@@ -2,6 +2,7 @@
 /docs
 /logs
 /scripts
+/tests
 *_edit.py
-*_edit.json
+*_passkey.json
 .vscode
