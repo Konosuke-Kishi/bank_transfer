@@ -181,7 +181,7 @@ def register(path, login_url):
         options_dict = options.to_dict()
         auth_id = add_authenticator(driver, options_dict)
         print("5.仮想オーセンティケータを作成しました。登録ボタンを押してください。")
-        print("macOS の保存ダイアログが出た場合はキャンセルしてください。")
+        print("ブラウザやOS の保存ダイアログが出た場合はキャンセルしてください。")
         input("6.登録完了後に Enter > ")
         credentials = get_credentials(driver, auth_id)
         if path.exists():
@@ -213,7 +213,7 @@ def main():
         login_with_passkey(driver, path, config["nomurasecPasskeyLoginSelector"],
                            config["elementWaitTime"], config["nomurabankLoginUrl"],
                            config["nomurasecPasskeySuccessPath"])
-        print("パスキー認証後のワンタイムパスワード画面に到達しました。")
+        print("パスキー認証後の画面に到達しました。")
     finally:
         driver.quit()
 
